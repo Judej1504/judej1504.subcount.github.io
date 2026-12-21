@@ -9,7 +9,7 @@
           .then((data) => {
                 document.getElementById("image").src = data.userImg;
                 document.getElementById("name").textContent = data.username;
-                document.getElementById("views").innerHTML = data.viewCount;
+                document.getElementById("views").innerHTML = data.estimation.viewCount;
                 if (chart.series[0].points.length == 1500) chart.series[0].data[0].remove();
                 chart.series[0].addPoint([Date.now(), data.viewcount])
                         });
