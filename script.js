@@ -1,95 +1,163 @@
-  const searchParams = new URLSearchParams(window.location.search);
-  const id = searchParams.get("id") || "UCX6OQ3DkcsbYNE6H8uQQuVA";
+const params = new URLSearchParams(window.location.search);
+var id = params.get("id") || "UCX6OQ3DkcsbYNE6H8uQQuVA";
+var url = `https://backend.mixerno.space/api/youtube/estv3/`; 
 
-  setInterval(() => {
-        fetch(
-          `https://api.socialcounts.org/youtube-live-subscriber-count/${id}`
-        )
-          .then((res) => res.json())
-          .then((data) => {
-                document.getElementById("image").src = data.userImg;
-                document.getElementById("name").textContent = data.username;
-                document.getElementById("views").innerHTML = data.estimation.viewCount;
-                if (chart.series[0].points.length == 1500) chart.series[0].data[0].remove();
-                chart.series[0].addPoint([Date.now(), data.viewcount])
-                        });
-                }, 2000);
+const chart = new Highcharts.chart({
+	chart: {
+		renderTo: "chart",
+		type: "line",
+		zoomType: "x",
+		backgroundColor: "transparent",
+		plotBorderColor: "transparent",
+		height: "-11px",
+		animation: false,
+		style: {
+			fontFamily: "Roboto",
+		},
+	},
+	title: {
+		text: "",
+	},
+	xAxis: {
+		type: "datetime",
+		tickPixelInterval: 500,
+		labels: {
+			style: {
+				color: "#AAAAAA",
+			},
+		},
+		gridLineColor: "#9E9E9E",
+		lineColor: "#9E9E9E",
+		minorGridLineColor: "#858585",
+		tickColor: "#858585",
+		title: {
+			style: {
+				color: "#858585",
+			},
+		},
+	},
+	yAxis: {
+		title: {
+			text: "",
+		},
+		labels: {
+			style: {
+				color: "#AAAAAA",
+			},
+			formatter: function() {
+				function abbreviate(count, withAbbr = true, decimals = 2) {
+					if (String(count)[0] === "0") {
+						if (count === 0) return "0";
+						else return count.toFixed(decimals);
+					}
 
-  var textBright = "#bdbdbd"
-  var lineColor = "#000000"
-  var maxPoints = 20000;
-  var chart = new Highcharts.chart({
-      chart: {
-          renderTo: 'chart',
-          type: 'line',
-          zoomType: 'x',
-          backgroundColor: 'transparent',
-          plotBorderColor: 'transparent'
-      },
-      title: {
-          text: ' '
-      },
-      xAxis: {
-          type: 'datetime',
-          tickPixelInterval: 500,
-          gridLineColor: textBright,
-          labels: {
-              style: {
-                  color: textBright
-              }
-          },
-          lineColor: lineColor,
-          minorGridLineColor: '#bdbdbd',
-          tickColor: lineColor,
-          title: {
-              style: {
-                  color: textBright
-              }
-          }
-      },
-      yAxis: {
-          title: {
-              text: ''
-          },
-          gridLineColor: textBright,
-          labels: {
-              style: {
-                  color: textBright
-              }
-          },
-          lineColor: lineColor,
-          minorGridLineColor: '#bdbdbd',
-          tickColor: lineColor
-      },
-      credits: {
-          enabled: false
-      },
+					let neg = false;
+					if (String(count)[0] == "-") {
+						neg = true;
+						count = ~Number(count) + 1;
+					}
 
-      series: [{
-          showInLegend: false,
-          name: 'Subscribers',
-          marker: {
-              enabled: false
-          },
-          color: '#000000',
-          lineColor: '#FFFFFF'
-      }]
-  });
-  
-      function search() {
-    const prompt = window.prompt("Enter channel name, ID, or URL.");
-    if (prompt)
-      fetch(
-        `https://axern.space/api/search?platform=youtube&type=channel&query=${prompt}`
-      )
-        .then((res) => res.json())
-        .then((date) => {
-          searchParams.set("id", date[0].id)
-          window.location.href = "?" + searchParams.toString()
-        });
-  }
-  
-  function footer() {
-        window.location.href = "./../"
-        }
-</script>
+					const COUNT_ABBRS = ["", "K", "M", "B"];
+					const i =
+						count === 0 ? count : Math.floor(Math.log(count) / Math.log(1000));
+					let result = parseFloat(
+						(count / Math.pow(1000, i)).toFixed(decimals)
+					).toString();
+					if (withAbbr) result += `${COUNT_ABBRS[i]}`;
+					if (neg) result = `-${result}`;
+					return result;
+				}
+
+				return abbreviate(this.value);
+			},
+		},
+		gridLineColor: "#3D3D3D",
+		lineColor: "#3D3D3D",
+		minorGridLineColor: "#3D3D3D",
+		tickColor: "#3D3D3D",
+		opposite: true,
+	},
+	credits: {
+		enabled: false,
+	},
+	tooltip: {
+		shared: true,
+		formatter: function() {
+			// @ts-ignore
+			var index = this.points[0].series.xData.indexOf(this.x);
+			// @ts-ignore
+			var lastY = this.points[0].series.yData[index - 1];
+			// @ts-ignore
+			var dif = this.y - lastY;
+			var r =
+				// @ts-ignore
+				Highcharts.dateFormat("%A %b %e, %H:%M:%S", new Date(this.x)) +
+				'<br><span style="color:black">\u25CF </span>' +
+				// @ts-ignore
+				this.points[0].series.name +
+				": <b>" +
+				// @ts-ignore
+				Highcharts.numberFormat(this.y, 0);
+			if (dif < 0) {
+				r +=
+					'<span style="color:#ff0000;font-weight:bold;"> (' +
+					Highcharts.numberFormat(dif, 0) +
+					")</span>";
+			}
+			if (dif > 0) {
+				r +=
+					'<span style="color:#00bb00;font-weight:bold;"> (+' +
+					Highcharts.numberFormat(dif, 0) +
+					")</span>";
+			}
+			return r;
+		},
+	},
+	series: [
+		{
+			showInLegend: false,
+			name: "",
+			marker: { enabled: false },
+			color: "#3FABCD",
+			lineColor: "#3FABCD",
+			lineWidth: 2,
+		},
+	],
+});
+
+function getdata(a) {
+	fetch(url + a)
+		.then((res) => res.json())
+		.then((data) => {
+document.getElementById('c').innerHTML = data.items[0].statistics.viewCount;	
+			document.getElementById("avatar").src = data.items[0].snippet.thumbnails.default.url;
+			document.getElementById("title").textContent = data.items[0].snippet.title;
+			if (chart.series[0].points.length >= 3600)
+				chart.series[0].data[0].remove();
+			chart.series[0].addPoint([Date.now(), data.items[0].statistics.viewCount]);
+		});
+}
+
+setTimeout(() => {
+	getdata(id);
+}, 100);
+
+setTimeout(() => {
+	getdata(id);
+}, 500);
+setInterval(() => {
+	getdata(id);
+}, 2000);
+
+function search() {
+	const prompt = window.prompt("Enter channel name, ID, or URL.");
+	if (prompt)
+		fetch(
+			`https://mixerno.space/api/youtube-channel-counter/search/${id}`
+			 
+		)
+			.then((res) => res.json())
+			.then((data) => {
+				window.location.href = "?id=" + data[0].id;
+			});
+}
