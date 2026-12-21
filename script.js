@@ -1,6 +1,6 @@
 const params = new URLSearchParams(window.location.search);
 var id = params.get("id") || "UCX6OQ3DkcsbYNE6H8uQQuVA";
-var url = `https://api.socialcounts.org/youtube-live-subscriber-count/`; 
+var url = `https://backend.mixerno.space/api/youtube/estv3/`; 
 
 const chart = new Highcharts.chart({
 	chart: {
@@ -126,24 +126,17 @@ const chart = new Highcharts.chart({
 });
 
 function getdata(a) {
-	fetch(`https://api.socialcounts.org/${e}/${t}`, {
-                    credentials: "include"
-                }).then(e => e.json()).then(a => {
-                    let s = new Date().getTime()
-                      , d = i.countersAPI.map(e => ({
-                        x: s,
-                        y: a.counters.estimation[e]
-                    }));
-                    n((0,
-                    l.setData)({
-                        media: e,
-                        id: t,
-                        data: [[d[1]], [d[0]], [d[2]]],
-                        initial: r
-                    }))
-                }
-                )
-            }
+	fetch(url + a)
+		.then((res) => res.json())
+		.then((data) => {
+document.getElementById('c').innerHTML = data.items[0].statistics.viewCount;	
+			document.getElementById("avatar").src = data.items[0].snippet.thumbnails.default.url;
+			document.getElementById("title").textContent = data.items[0].snippet.title;
+			if (chart.series[0].points.length >= 3600)
+				chart.series[0].data[0].remove();
+			chart.series[0].addPoint([Date.now(), data.items[0].statistics.viewCount]);
+		});
+}
 
 setTimeout(() => {
 	getdata(id);
