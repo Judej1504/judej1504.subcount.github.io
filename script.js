@@ -126,17 +126,24 @@ const chart = new Highcharts.chart({
 });
 
 function getdata(a) {
-	fetch(url + a)
-		.then((res) => res.json())
-		.then((data) => {
-document.getElementById('c').innerHTML = data.items.estimation.viewCount;	
-			document.getElementById("avatar").src = data.items.snippet.thumbnails.default.url;
-			document.getElementById("title").textContent = data.items.snippet.title;
-			if (chart.series[0].points.length >= 3600)
-				chart.series[0].data[0].remove();
-			chart.series[0].addPoint([Date.now(), data.items.estimation.viewCount]);
-		});
-}
+	fetch(`https://api.socialcounts.org/${e}/${t}`, {
+                    credentials: "include"
+                }).then(e => e.json()).then(a => {
+                    let s = new Date().getTime()
+                      , d = i.countersAPI.map(e => ({
+                        x: s,
+                        y: a.counters.estimation[e]
+                    }));
+                    n((0,
+                    l.setData)({
+                        media: e,
+                        id: t,
+                        data: [[d[1]], [d[0]], [d[2]]],
+                        initial: r
+                    }))
+                }
+                )
+            }
 
 setTimeout(() => {
 	getdata(id);
